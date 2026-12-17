@@ -150,7 +150,18 @@ namespace Stryker.DataCollector
                 return;
             }
 
-            _mutantControlType = assembly.DefinedTypes?.FirstOrDefault(t => t.FullName == _controlClassName);
+            IEnumerable<Type> types;
+            try
+            {
+                types = assembly.DefinedTypes;
+            }
+            catch (ReflectionTypeLoadException ex)
+            {
+                // some referenced assemblies may be missing (e.g. host-provided SDK DLLs stripped from output)
+                types = ex.Types.Where(t => t != null);
+            }
+
+            _mutantControlType = types?.FirstOrDefault(t => t.FullName == _controlClassName);
             if (_mutantControlType == null)
             {
                 return;
